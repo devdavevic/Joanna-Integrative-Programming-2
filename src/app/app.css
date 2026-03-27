@@ -1,60 +1,97 @@
-
-.login-container {
-  width: 320px;
-  margin: 100px auto;
-  padding: 35px;
-  border-radius: 15px;
-  background: linear-gradient(135deg, #ffc0cb, #ff69b4);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  font-family: Arial, sans-serif;
-  color: white;
+/* GLOBAL */
+body{
+  margin:0;
+  font-family:'Segoe UI', sans-serif;
+  background-color:#ffeef2; /* same background as login */
 }
 
-h2 {
-  text-align: center;
-  margin-bottom: 20px;
+/* LOGIN */
+.login-container{
+  width:320px;
+  margin:120px auto;
+  padding:25px;
+  background:#ffd6e8; /* same soft pink */
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
 }
 
-label {
-  display: block;
-  margin-top: 12px;
-  font-weight: bold;
+.login-container h2{
+  text-align:center;
 }
 
-input {
-  width: 100%;
-  padding: 10px;
-  margin-top: 6px;
-  border-radius: 8px;
-  border: none;
-  outline: none;
-  font-size: 14px;
+input{
+  width:100%;
+  padding:8px;
+  margin-bottom:12px;
+  border:none;
+  border-radius:6px;
 }
 
-input:focus {
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+button{
+  width:100%;
+  padding:10px;
+  border:none;
+  background:#ff8fb1;
+  color:white;
+  border-radius:6px;
+  cursor:pointer;
 }
 
-button {
-  width: 100%;
-  margin-top: 20px;
-  padding: 12px;
-  border-radius: 10px;
-  border: none;
-  background-color: white;
-  color: #ff1493;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.3s ease;
+button:hover{
+  background:#ff6f9c;
 }
 
-button:hover {
-  background-color: #ffe4ec;
-  transform: scale(1.05);
+.message{
+  text-align:center;
+  margin-top:10px;
 }
 
-.message {
-  margin-top: 15px;
-  text-align: center;
-  font-weight: bold;
+/* DASHBOARD */
+.dashboard{
+  display:flex;
+  height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:220px;
+  background:#ffd6e8; /* same as login box */
+  padding:20px;
+}
+
+.sidebar h3{
+  margin-bottom:20px;
+}
+
+.sidebar ul{
+  list-style:none;
+  padding:0;
+}
+
+.sidebar li{
+  margin:12px 0;
+  font-weight:500;
+}
+
+/* CONTENT */
+.content{
+  flex:1;
+  padding:30px;
+  background:#ffeef2; /* same background */
+}
+
+/* METRICS */
+.metrics{
+  display:flex;
+  gap:20px;
+  margin-top:20px;
+}
+
+.card{
+  background:#ff8fb1;
+  color:white;
+  padding:20px;
+  border-radius:12px;
+  width:150px;
+  text-align:center;
 }
