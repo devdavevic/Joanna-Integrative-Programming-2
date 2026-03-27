@@ -8,11 +8,8 @@ import {
 } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
-interface User {
-  username: string;
-  password: string;
-  email: string;
-}
+import { IUserModel, RegularUser } from './user/models/user-model';
+import { UserService } from './user/services/user';
 
 @Component({
   selector: 'app-root',
@@ -23,50 +20,58 @@ interface User {
 })
 export class App {
 
-  username: string = '';
-  password: string = '';
-  email: string = '';
+  constructor(private userService: UserService) {
+    this.users = this.userService.getUsers();
+    this.filteredUsers = this.users;
+  }
 
-  loginUsername: string = '';
-  loginPassword: string = '';
+  users: IUserModel[] = [];
+  filteredUsers: IUserModel[] = [];
 
-  message: string = '';
-  isLoggedIn: boolean = false;
-  showSignup: boolean = false;
+  editIndex: number | null = null;
 
-  currentUser: string = '';
+  searchText: string = '';
 
-  users: User[] = [
-    {
-      username: 'admin',
-      password: '1234',
-      email: 'admin@gmail.com'
+  message = '';
+  isLoggedIn = false;
+  showSignup = false;
+  currentUser = '';
+
+  signupForm = new FormGroup({
+    username: new FormControl('', Validators.required),
+    password: new FormControl('', [
+      Validators.required,
+      Validators.minLength(6),
+      Validators.maxLength(8)
+    ]),
+    email: new FormControl('', [
+      Validators.required,
+      Validators.email
+    ])
+  });
+
+  loginForm = new FormGroup({
+    loginUsername: new FormControl('', Validators.required),
+    loginPassword: new FormControl('', Validators.required)
+  });
+
+  login() {
+    this.loginForm.markAllAsTouched();
+
+    const foundUser = this.users.find(
+      user =>
+        user.username === this.loginForm.value.loginUsername &&
+        user.password === this.loginForm.value.loginPassword
+    );
+
+    if (foundUser) {
+      this.isLoggedIn = true;
+      this.currentUser = foundUser.username;
+    } else {
+      this.message = 'Invalid Credentials';
     }
-  ];
-
-login() {
-  this.loginForm.markAllAsTouched();
-
-  if (this.loginForm.invalid) {
-    this.message = 'Login fields required ❗';
-    return;
   }
-
-  const foundUser = this.users.find(
-    user =>
-      user.username === this.loginForm.value.loginUsername &&
-      user.password === this.loginForm.value.loginPassword
-  );
-
-  if (foundUser) {
-    this.isLoggedIn = true;
-    this.currentUser = foundUser.username;
-    this.message = '';
-  } else {
-    this.message = 'Invalid Credentials ❌';
-  }
-}
-
+  
 signup() {
   this.signupForm.markAllAsTouched();
 
@@ -75,49 +80,47 @@ signup() {
     return;
   }
 
-  const userExists = this.users.find(
-    user => user.username === this.signupForm.value.username
+  const newUser = new RegularUser(
+    this.signupForm.value.username!,
+    this.signupForm.value.password!,
+    this.signupForm.value.email!
   );
 
-  if (userExists) {
-    this.message = 'Username already exists ❌';
-    return;
+  if (this.editIndex === null) {
+    this.userService.addUser(newUser);
+    this.message = 'User added successfully ✅';
+  } else {
+    this.userService.updateUser(this.editIndex, newUser);
+    this.editIndex = null;
+    this.message = 'User updated successfully ✏️';
   }
 
-  this.users.push({
-    username: this.signupForm.value.username!,
-    password: this.signupForm.value.password!,
-    email: this.signupForm.value.email!
-  });
-
-  this.message = 'User registered successfully ✅';
-
+  this.filteredUsers = this.userService.getUsers();
   this.signupForm.reset();
 }
 
-  signupForm = new FormGroup({
-  username: new FormControl('', Validators.required),
-  password: new FormControl('', [
-    Validators.required,
-    Validators.minLength(6)
-  ]),
-  email: new FormControl('', [
-    Validators.required,
-    Validators.email
-  ])
-});
+  deleteUser(index: number) {
+    this.userService.deleteUser(index);
+    this.filteredUsers = this.userService.getUsers();
+  }
 
-loginForm = new FormGroup({
-  loginUsername: new FormControl('', Validators.required),
-  loginPassword: new FormControl('', Validators.required)
-});
+  editUser(index: number) {
+    const user = this.users[index];
+
+    this.signupForm.patchValue({
+      username: user.username,
+      password: user.password,
+      email: user.email
+    });
+
+    this.editIndex = index;
+  }
+
+  searchUser() {
+    this.filteredUsers = this.userService.searchUser(this.searchText);
+  }
 
   logout() {
     this.isLoggedIn = false;
-    this.loginUsername = '';
-    this.loginPassword = '';
-    this.currentUser = '';
-    this.message = 'Logged out successfully';
   }
-
 }

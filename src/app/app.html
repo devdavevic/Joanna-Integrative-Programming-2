@@ -133,7 +133,7 @@
 
   <h2>Sign Up</h2>
 
-<form [formGroup]="signupForm">
+<form [formGroup]="signupForm" (ngSubmit)="signup()">
 
   <label>Username</label>
   <input type="text" formControlName="username">
@@ -169,7 +169,7 @@
     Invalid email format
   </small>
 
-  <button (click)="signup()">Register</button>
+<button type="submit">Register</button>
   <button type="button" class="back-btn" (click)="showSignup = false">
   Login
 </button>
@@ -178,17 +178,29 @@
 
   <h3>User Table</h3>
 
-  <table>
-    <tr>
-      <th>Username</th>
-      <th>Email</th>
-    </tr>
+  <input
+  type="text"
+  placeholder="Search user..."
+  [(ngModel)]="searchText"
+  (input)="searchUser()"
+>
 
-    <tr *ngFor="let user of users">
-      <td>{{ user.username }}</td>
-      <td>{{ user.email }}</td>
-    </tr>
-  </table>
+<table>
+  <tr>
+    <th>Username</th>
+    <th>Email</th>
+    <th>Actions</th>
+  </tr>
+
+  <tr *ngFor="let user of filteredUsers; let i = index">
+    <td>{{ user.username }}</td>
+    <td>{{ user.email }}</td>
+    <td>
+      <button (click)="editUser(i)">Edit</button>
+      <button (click)="deleteUser(i)">Delete</button>
+    </td>
+  </tr>
+</table>
 
   <p class="message">{{ message }}</p>
 
