@@ -1,5 +1,11 @@
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {
+  FormsModule,
+  ReactiveFormsModule,
+  FormGroup,
+  FormControl,
+  Validators
+} from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
 interface User {
@@ -11,7 +17,7 @@ interface User {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, ReactiveFormsModule],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -38,37 +44,73 @@ export class App {
     }
   ];
 
-  login() {
-    const foundUser = this.users.find(
-      user =>
-        user.username === this.loginUsername &&
-        user.password === this.loginPassword
-    );
+login() {
+  this.loginForm.markAllAsTouched();
 
-    if (foundUser) {
-      this.isLoggedIn = true;
-      this.currentUser = foundUser.username;
-      this.message = '';
-    } else {
-      this.message = 'Invalid Credentials ❌';
-    }
+  if (this.loginForm.invalid) {
+    this.message = 'Login fields required ❗';
+    return;
   }
 
-  signup() {
-    if (this.username && this.password && this.email) {
-      this.users.push({
-        username: this.username,
-        password: this.password,
-        email: this.email
-      });
+  const foundUser = this.users.find(
+    user =>
+      user.username === this.loginForm.value.loginUsername &&
+      user.password === this.loginForm.value.loginPassword
+  );
 
-      this.message = 'User registered successfully ✅';
-
-      this.username = '';
-      this.password = '';
-      this.email = '';
-    }
+  if (foundUser) {
+    this.isLoggedIn = true;
+    this.currentUser = foundUser.username;
+    this.message = '';
+  } else {
+    this.message = 'Invalid Credentials ❌';
   }
+}
+
+signup() {
+  this.signupForm.markAllAsTouched();
+
+  if (this.signupForm.invalid) {
+    this.message = 'Please complete all fields correctly ❗';
+    return;
+  }
+
+  const userExists = this.users.find(
+    user => user.username === this.signupForm.value.username
+  );
+
+  if (userExists) {
+    this.message = 'Username already exists ❌';
+    return;
+  }
+
+  this.users.push({
+    username: this.signupForm.value.username!,
+    password: this.signupForm.value.password!,
+    email: this.signupForm.value.email!
+  });
+
+  this.message = 'User registered successfully ✅';
+
+  this.signupForm.reset();
+}
+
+  signupForm = new FormGroup({
+  username: new FormControl('', Validators.required),
+  password: new FormControl('', [
+    Validators.required,
+    Validators.minLength(6)
+  ]),
+  email: new FormControl('', [
+    Validators.required,
+    Validators.email
+  ])
+});
+
+loginForm = new FormGroup({
+  loginUsername: new FormControl('', Validators.required),
+  loginPassword: new FormControl('', Validators.required)
+});
 
   logout() {
     this.isLoggedIn = false;

@@ -98,26 +98,27 @@
 <div class="login-container" *ngIf="!isLoggedIn && !showSignup">
   <h2>Login</h2>
 
-  <form (ngSubmit)="login()">
+<form [formGroup]="loginForm" (ngSubmit)="login()">
 
-    <label>Username</label>
-    <input
-      type="text"
-      [(ngModel)]="loginUsername"
-      name="loginUsername"
-      required
-    />
+  <label>Username</label>
+  <input type="text" formControlName="loginUsername">
 
-    <label>Password</label>
-    <input
-      type="password"
-      [(ngModel)]="loginPassword"
-      name="loginPassword"
-      required
-    />
+  <small class="error"
+    *ngIf="loginForm.get('loginUsername')?.touched && loginForm.get('loginUsername')?.errors?.['required']">
+    Username is required
+  </small>
 
-    <button type="submit">Login</button>
-  </form>
+  <label>Password</label>
+  <input type="password" formControlName="loginPassword">
+
+  <small class="error"
+    *ngIf="loginForm.get('loginPassword')?.touched && loginForm.get('loginPassword')?.errors?.['required']">
+    Password is required
+  </small>
+
+  <button type="submit">Login</button>
+
+</form>
 
   <button class="signup-btn" (click)="showSignup = true">
     Sign Up
@@ -132,20 +133,48 @@
 
   <h2>Sign Up</h2>
 
+<form [formGroup]="signupForm">
+
   <label>Username</label>
-  <input type="text" [(ngModel)]="username">
+  <input type="text" formControlName="username">
+
+  <small class="error"
+    *ngIf="signupForm.get('username')?.touched && signupForm.get('username')?.errors?.['required']">
+    Username is required
+  </small>
 
   <label>Password</label>
-  <input type="password" [(ngModel)]="password">
+  <input type="password" formControlName="password">
+
+  <small class="error"
+    *ngIf="signupForm.get('password')?.touched && signupForm.get('password')?.errors?.['required']">
+    Password is required
+  </small>
+
+  <small class="error"
+    *ngIf="signupForm.get('password')?.touched && signupForm.get('password')?.errors?.['minlength']">
+    Minimum 6 characters required
+  </small>
 
   <label>Email</label>
-  <input type="email" [(ngModel)]="email">
+  <input type="email" formControlName="email">
+
+  <small class="error"
+    *ngIf="signupForm.get('email')?.touched && signupForm.get('email')?.errors?.['required']">
+    Email is required
+  </small>
+
+  <small class="error"
+    *ngIf="signupForm.get('email')?.touched && signupForm.get('email')?.errors?.['email']">
+    Invalid email format
+  </small>
 
   <button (click)="signup()">Register</button>
+  <button type="button" class="back-btn" (click)="showSignup = false">
+  Login
+</button>
 
-  <button class="back-btn" (click)="showSignup = false">
-    Back to Login
-  </button>
+</form>
 
   <h3>User Table</h3>
 
